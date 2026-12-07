@@ -272,6 +272,11 @@ export default defineEventHandler(async (event) => {
             }
         }
 
+        // 指定 id／slug 卻查不到時回 404，不回整包內容（避免軟 404 與過大的 payload）
+        if (id || slug) {
+            throw createError({ statusCode: 404, message: '找不到對應的資料' })
+        }
+
         // 3) 無參數時：讀取索引並批次讀檔（限制併發，避免一次吃爆記憶體）
         const idsText = await fs.readFile(indexPath, 'utf-8').catch(() => '[]')
         const ids: string[] = JSON.parse(idsText)
